@@ -1,0 +1,22 @@
+{
+  "name": "Mening Do'konim — onlayn do'kon",
+  "short_name": "Mening Do'konim",
+  "description": "Smartfon, noutbuk, kiyim va boshqa mahsulotlar — O'zbekiston bo'ylab yetkazib berish",
+  "lang": "uz",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#7c3aed",
+  "categories": ["shopping"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Katalog", "url": "/catalog", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Savatcha", "url": "/cart", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

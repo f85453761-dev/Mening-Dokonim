@@ -528,6 +528,23 @@ code { background: var(--card); padding: 1px 6px; border-radius: 4px; font-size:
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { transform: scale(0.95); opacity: 0; } }
 
+/* ================= ILOVA (PWA) ================= */
+.install-card {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 40;
+  width: calc(100% - 24px); max-width: 520px; display: flex; align-items: center; gap: 12px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25); animation: pop 0.25s ease-out;
+}
+.install-card img { border-radius: 12px; flex-shrink: 0; }
+.install-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); }
+.install-text strong { color: var(--text); font-size: 15px; }
+.install-actions { display: flex; flex-direction: column; gap: 6px; }
+.install-actions .btn { padding: 8px 14px; font-size: 13px; }
+.offline-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60; text-align: center; padding: 6px 12px;
+  padding-top: calc(6px + env(safe-area-inset-top)); background: #f59e0b; color: #1f2026; font-size: 13px; font-weight: 600;
+}
+
 /* ================= MOSLASHUVCHAN ================= */
 @media (max-width: 1024px) {
   .features, .stats { grid-template-columns: repeat(2, 1fr); }
@@ -612,6 +629,9 @@ code { background: var(--card); padding: 1px 6px; border-radius: 4px; font-size:
   .bn-logo { width: 20px; height: 20px; border-radius: 6px; background: currentColor; color: var(--card); display: grid; place-items: center; font-weight: 800; font-size: 12px; }
   .bottom-nav a .bn-logo { color: inherit; background: none; border: 2px solid currentColor; }
   .toast { bottom: 80px; }
+  .install-card { bottom: calc(72px + env(safe-area-inset-bottom)); flex-wrap: wrap; }
+  .install-actions { flex-direction: row; width: 100%; }
+  .install-actions .btn { flex: 1; }
 }
 /* kichik telefonlar (iPhone SE, eski Android — 320–400 px) */
 @media (max-width: 400px) {

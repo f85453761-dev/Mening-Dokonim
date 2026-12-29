@@ -9,6 +9,9 @@ export const regions = [
 export const dictionary = {
   uz: {
     currency: "so'm",
+    'pwa.title': "Ilovani o'rnating", 'pwa.text': 'Telefoningiz bosh ekranidan bir bosishda oching — internetsiz ham ishlaydi.',
+    'pwa.install': "O'rnatish", 'pwa.later': 'Keyinroq', 'pwa.ios': "Pastdagi «Ulashish» ⬆️ tugmasini, so'ng «Bosh ekranga qo'shish» ni bosing.",
+    'pwa.installed': "Ilova o'rnatildi!", 'pwa.offline': "Internet yo'q — oxirgi saqlangan ma'lumotlar ko'rsatilmoqda",
     'nav.home': 'Bosh sahifa', 'nav.catalog': 'Katalog', 'nav.about': 'Biz haqimizda',
     'search.placeholder': 'Mahsulotlar va brendlarni qidiring',
     'header.login': 'Kirish', 'header.favorites': 'Sevimlilar', 'header.cart': 'Savatcha',
@@ -141,6 +144,9 @@ export const dictionary = {
 
   ru: {
     currency: 'сум',
+    'pwa.title': 'Установите приложение', 'pwa.text': 'Открывайте с главного экрана телефона в одно касание — работает даже без интернета.',
+    'pwa.install': 'Установить', 'pwa.later': 'Позже', 'pwa.ios': 'Нажмите «Поделиться» ⬆️ внизу, затем «На экран „Домой“».',
+    'pwa.installed': 'Приложение установлено!', 'pwa.offline': 'Нет интернета — показаны последние сохранённые данные',
     'nav.home': 'Главная', 'nav.catalog': 'Каталог', 'nav.about': 'О нас',
     'search.placeholder': 'Искать товары и бренды',
     'header.login': 'Войти', 'header.favorites': 'Избранное', 'header.cart': 'Корзина',

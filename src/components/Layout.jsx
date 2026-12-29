@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Outlet, useLocation, NavLink } from 'react-router-dom'
 import Header from './Header'
 import Footer from './Footer'
+import InstallPrompt from './InstallPrompt'
 import { useSettings } from '../context/SettingsContext'
 import { useShop } from '../context/ShopContext'
 import { useAuth } from '../context/AuthContext'
@@ -26,6 +27,7 @@ function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <InstallPrompt />
 
       {/* Telefonlar uchun pastki menyu */}
       <nav className="bottom-nav">

@@ -7,6 +7,14 @@ import { ShopProvider } from './context/ShopContext'
 import App from './App.jsx'
 import './index.css'
 
+// Service worker — sayt telefonga ilova bo'lib o'rnatiladi va internetsiz ham ochiladi.
+// Faqat tayyor (build) versiyada yoqiladi, `npm run dev` paytida xalaqit bermasligi uchun.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((err) => console.error('Service worker xatosi:', err))
+  })
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>

@@ -43,8 +43,9 @@ export function buildOrderMessage(order, user) {
 
 // env — muhit o'zgaruvchilari (process.env yoki Vite'ning loadEnv natijasi)
 export async function sendOrderToTelegram(body, env) {
-  const token = env.TELEGRAM_BOT_TOKEN || env.VITE_TELEGRAM_BOT_TOKEN
-  const chatId = env.TELEGRAM_CHAT_ID || env.VITE_TELEGRAM_CHAT_ID
+  // trim() — nusxalaganda tushib qolgan bo'sh joy yoki yangi qatorni olib tashlaydi
+  const token = (env.TELEGRAM_BOT_TOKEN || env.VITE_TELEGRAM_BOT_TOKEN || '').trim()
+  const chatId = (env.TELEGRAM_CHAT_ID || env.VITE_TELEGRAM_CHAT_ID || '').trim()
   if (!token || !chatId) return { status: 500, data: { ok: false, error: 'Telegram sozlanmagan (token yoki chat ID yo\'q)' } }
 
   const order = body?.order

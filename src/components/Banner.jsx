@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useSettings } from '../context/SettingsContext'
 
@@ -13,8 +13,19 @@ function Banner({ slides }) {
     return () => clearInterval(timer)
   }, [slides.length])
 
+  // Telefonda barmoq bilan surish (swipe): chapga — keyingi, o'ngga — oldingi
+  const touchX = useRef(null)
+  const onTouchStart = (e) => { touchX.current = e.touches[0].clientX }
+  const onTouchEnd = (e) => {
+    if (touchX.current === null) return
+    const dx = e.changedTouches[0].clientX - touchX.current
+    touchX.current = null
+    if (Math.abs(dx) < 40) return
+    setIndex((i) => (dx < 0 ? (i + 1) % slides.length : (i - 1 + slides.length) % slides.length))
+  }
+
   return (
-    <section className="banner">
+    <section className="banner" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       {slides.map((s, i) => (
         <div key={s.key} className={i === index ? 'slide active' : 'slide'} style={{ background: s.color }}>
           <div className="slide-text">

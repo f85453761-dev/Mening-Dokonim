@@ -562,8 +562,14 @@ code { background: var(--card); padding: 1px 6px; border-radius: 4px; font-size:
   .logo-text { font-size: 17px; }
   .search { order: 3; flex-basis: 100%; }
   .header-actions { margin-left: auto; }
-  .banner { height: 210px; }
+  .banner { height: 220px; border-radius: 16px; }
+  .slide { padding: 20px 20px 34px; }
+  .slide h2 { font-size: 22px; }
+  .slide p { font-size: 13px; margin-bottom: 12px; }
+  .slide-tag { margin-bottom: 8px; font-size: 12px; }
+  .slide-btn { padding: 10px 20px; }
   .slide img { display: none; }
+  .arrow { display: none; } /* telefonda surib almashtiriladi */
   .features { grid-template-columns: 1fr 1fr; gap: 8px; }
   .feature { padding: 10px; flex-direction: column; text-align: center; }
   .feature p { display: none; }
@@ -583,6 +589,19 @@ code { background: var(--card); padding: 1px 6px; border-radius: 4px; font-size:
   .stats { grid-template-columns: 1fr 1fr; }
   .bar-row { grid-template-columns: 100px 1fr 26px; }
   .about-hero { padding: 28px; }
+  /* katalog: sarlavha ustida, filtr va saralash pastda, ikkalasi ham to'liq kenglikda */
+  .catalog > *, .cart-layout > *, .admin-grid > *, .about-grid > *, .profile-layout > *, .cart-row > * { min-width: 0; }
+  .cart-items, .panel, .summary { padding: 14px; }
+  .cart-row-title { overflow-wrap: anywhere; }
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .toolbar-right > * { flex: 1; min-width: 0; }
+  /* jadval va panel asboblari tor ekranda ustma-ust */
+  .panel-toolbar { flex-wrap: wrap; }
+  .table-search { max-width: none; flex-basis: 100%; }
+  .success-card { padding: 24px 16px; margin: 16px auto; }
+  .modal-form { padding: 16px; border-radius: 16px; }
+  /* iOS'da maydonga bosganda sahifa kattalashib ketmasligi uchun */
+  input, select, textarea { font-size: 16px; }
   .bottom-nav {
     display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: var(--card);
     border-top: 1px solid var(--border); padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
@@ -593,4 +612,12 @@ code { background: var(--card); padding: 1px 6px; border-radius: 4px; font-size:
   .bn-logo { width: 20px; height: 20px; border-radius: 6px; background: currentColor; color: var(--card); display: grid; place-items: center; font-weight: 800; font-size: 12px; }
   .bottom-nav a .bn-logo { color: inherit; background: none; border: 2px solid currentColor; }
   .toast { bottom: 80px; }
+}
+/* kichik telefonlar (iPhone SE, eski Android — 320–400 px) */
+@media (max-width: 400px) {
+  .logo { gap: 6px; }
+  .logo-text { font-size: 14px; }
+  .action { min-width: 36px; padding: 6px 3px; }
+  .header-main { gap: 6px; }
+  .page-title { font-size: 19px; }
 }

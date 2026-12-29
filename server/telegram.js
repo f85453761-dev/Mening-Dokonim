@@ -12,11 +12,12 @@
 //     brauzerda narx o'zgartirilsa, Telegram'da ogohlantirish chiqadi
 import { PROMO_CODES, DELIVERY_PRICES, PAYMENT_METHODS, calcTotals } from '../shared/rules.js'
 import { validateAddressParts, composeAddress } from '../shared/regions.js'
+import { guardRequest, rateLimit } from './guard.js'
 
-export const MAX_BODY = 20 * 1024
+// Umumiy himoya (sayt manzili, hajm, so'rovlar soni) — server/guard.js
+export { MAX_BODY, allowedOrigin } from './guard.js'
 const RATE_LIMIT = 5
 const RATE_WINDOW = 60 * 1000
-
 const DELIVERY = { courier: 'Kuryer orqali', pickup: 'Topshirish punktidan olib ketish', express: 'Ekspress (3 soat)' }
 const PAYMENT = { cash: 'Naqd pul', terminal: 'Karta (terminal)', installment: "Muddatli to'lov (12 oy)" }
 
@@ -27,33 +28,7 @@ const money = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '
 const isInt = (n, min, max) => Number.isInteger(n) && n >= min && n <= max
 const isText = (s, min, max) => typeof s === 'string' && s.trim().length >= min && s.length <= max
 
-// --- Spam'ga qarshi: IP bo'yicha so'rovlar soni (server xotirasida) ---
-const hits = new Map()
-export function rateLimited(ip) {
-  const now = Date.now()
-  const list = (hits.get(ip) || []).filter((t) => now - t < RATE_WINDOW)
-  if (list.length >= RATE_LIMIT) {
-    hits.set(ip, list)
-    return true
-  }
-  list.push(now)
-  hits.set(ip, list)
-  if (hits.size > 5000) hits.clear() // xotira to'lib ketmasligi uchun
-  return false
-}
-
-// --- So'rov boshqa saytdan kelmaganini tekshirish ---
-export function allowedOrigin(origin, host) {
-  if (!origin) return false
-  try {
-    const o = new URL(origin)
-    if (o.host === host) return true
-    if (['localhost', '127.0.0.1'].includes(o.hostname)) return true // kompyuterda sinash uchun
-    return o.protocol === 'https:' && /^mening-dokonim(-[a-z0-9-]+)?\.vercel\.app$/.test(o.hostname)
-  } catch {
-    return false
-  }
-}
+export const rateLimited = (ip) => rateLimit('order', ip, RATE_LIMIT, RATE_WINDOW)
 
 // --- Buyurtmani tekshirish. Xato bo'lsa — matn, to'g'ri bo'lsa — null ---
 export function validateOrder(order) {
@@ -139,19 +114,12 @@ export async function sendOrderToTelegram(body, env) {
 }
 
 // Vercel va Vite uchun umumiy so'rov ishlovchisi
-export async function handleOrderRequest({ method, origin, host, ip, raw, env }) {
-  if (method !== 'POST') return { status: 405, data: { ok: false, error: 'Faqat POST' } }
-  if (!allowedOrigin(origin, host)) return { status: 403, data: { ok: false, error: 'Ruxsat yo\'q' } }
-  if (raw.length > MAX_BODY) return { status: 413, data: { ok: false, error: 'So\'rov juda katta' } }
-  if (rateLimited(ip || 'unknown')) return { status: 429, data: { ok: false, error: "Juda ko'p so'rov. Bir daqiqadan keyin urinib ko'ring." } }
-  let body
+export async function handleOrderRequest(req) {
+  const g = guardRequest(req)
+  if (!g.body) return g
+  if (rateLimited(req.ip || 'unknown')) return { status: 429, data: { ok: false, error: "Juda ko'p so'rov. Bir daqiqadan keyin urinib ko'ring." } }
   try {
-    body = JSON.parse(raw || '{}')
-  } catch {
-    return { status: 400, data: { ok: false, error: "JSON noto'g'ri" } }
-  }
-  try {
-    return await sendOrderToTelegram(body, env)
+    return await sendOrderToTelegram(g.body, req.env)
   } catch (err) {
     console.error('Buyurtma xatosi:', err)
     return { status: 500, data: { ok: false, error: 'Server xatosi' } }

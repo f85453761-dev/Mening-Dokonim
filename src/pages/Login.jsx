@@ -83,6 +83,10 @@ function Login() {
             <PasswordInput autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
           </Field>
 
+          <Link className="forgot-link" to={`/forgot?${new URLSearchParams({ ...(form.email ? { email: form.email } : {}), ...(params.get('redirect') ? { redirect } : {}) })}`}>
+            {t('auth.forgot')}
+          </Link>
+
           <button className="btn primary full big" disabled={submitting}>
             {submitting ? t('common.loading') : t('auth.loginBtn')}
           </button>

@@ -1,33 +1,43 @@
 import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
-import { handleOrderRequest, MAX_BODY } from './server/telegram.js'
+import { MAX_BODY } from './server/guard.js'
+import { handleOrderRequest } from './server/telegram.js'
+import { handleResetSend, handleResetVerify } from './server/reset.js'
 
-// `npm run dev` paytida /api/order manzilini Vercel'dagidek ishlatish uchun plagin
+// `npm run dev` paytida /api/... manzillarini Vercel'dagidek ishlatish uchun plagin
+const ROUTES = {
+  '/api/order': handleOrderRequest,
+  '/api/reset-send': (req) => handleResetSend(req),
+  '/api/reset-verify': handleResetVerify,
+}
+
 function localApi(env) {
   return {
     name: 'local-api',
     configureServer(server) {
-      server.middlewares.use('/api/order', async (req, res) => {
-        let raw = ''
-        if (req.method === 'POST') {
-          for await (const chunk of req) {
-            raw += chunk
-            if (raw.length > MAX_BODY) break
+      for (const [path, handle] of Object.entries(ROUTES)) {
+        server.middlewares.use(path, async (req, res) => {
+          let raw = ''
+          if (req.method === 'POST') {
+            for await (const chunk of req) {
+              raw += chunk
+              if (raw.length > MAX_BODY) break
+            }
           }
-        }
-        const { status, data } = await handleOrderRequest({
-          method: req.method,
-          origin: req.headers.origin,
-          host: req.headers.host,
-          ip: req.socket.remoteAddress,
-          raw,
-          env,
+          const { status, data } = await handle({
+            method: req.method,
+            origin: req.headers.origin,
+            host: req.headers.host,
+            ip: req.socket.remoteAddress,
+            raw,
+            env,
+          })
+          res.setHeader('Content-Type', 'application/json')
+          res.statusCode = status
+          res.end(JSON.stringify(data))
         })
-        res.setHeader('Content-Type', 'application/json')
-        res.statusCode = status
-        res.end(JSON.stringify(data))
-      })
+      }
     },
   }
 }

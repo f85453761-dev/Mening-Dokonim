@@ -8,6 +8,7 @@ import Register from './pages/Register'
 import Home from './pages/Home'
 
 // Qolganlari faqat kerak bo'lganda yuklanadi (code splitting) — sayt tezroq ochiladi
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
 const Catalog = lazy(() => import('./pages/Catalog'))
 const Product = lazy(() => import('./pages/Product'))
 const Cart = lazy(() => import('./pages/Cart'))
@@ -33,6 +34,7 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot" element={<ForgotPassword />} />
 
         {/* Do'kon faqat ro'yxatdan o'tganlar uchun: mehmon avval ro'yxatdan o'tish sahifasiga tushadi */}
         <Route element={<RequireAuth to="register"><Layout /></RequireAuth>}>

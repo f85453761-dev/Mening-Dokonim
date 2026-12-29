@@ -94,6 +94,20 @@ export function AuthProvider({ children }) {
 
   const logout = () => setUserId(null)
 
+  // Emaildagi kod tasdiqlangandan keyin yangi parol o'rnatish va tizimga kirish
+  async function resetPassword(email, newPassword) {
+    const key = email.trim().toLowerCase()
+    const found = users.find((u) => u.email === key)
+    if (!found) return null
+    const passwordHash = await hashPassword(newPassword)
+    setUsers((prev) => prev.map((u) => (u.id === found.id ? { ...u, passwordHash } : u)))
+    const attempts = storage.get('loginAttempts', {})
+    delete attempts[key] // eski bloklashni olib tashlaymiz
+    storage.set('loginAttempts', attempts)
+    setUserId(found.id)
+    return found
+  }
+
   const updateProfile = (changes) =>
     setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, ...changes } : u)))
 
@@ -105,7 +119,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, users, isAdmin: user?.role === 'admin', register, login, logout, emailExists, updateProfile, changePassword }}
+      value={{ user, users, isAdmin: user?.role === 'admin', register, login, logout, resetPassword, emailExists, updateProfile, changePassword }}
     >
       {children}
     </AuthContext.Provider>

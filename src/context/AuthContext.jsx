@@ -76,7 +76,9 @@ export function AuthProvider({ children }) {
       a.count += 1
       if (a.count >= MAX_ATTEMPTS) a.until = Date.now() + LOCK_MS * 2 ** (a.count - MAX_ATTEMPTS)
       storage.set('loginAttempts', { ...attempts, [key]: a })
-      return a.until > Date.now() ? { error: 'locked', wait: Math.ceil((a.until - Date.now()) / 1000) } : { error: 'wrong' }
+      if (a.until > Date.now()) return { error: 'locked', wait: Math.ceil((a.until - Date.now()) / 1000) }
+      // Akkauntlar shu brauzerda saqlanadi — boshqa qurilmada ochilgan akkaunt bu yerda bo'lmaydi
+      return { error: found ? 'wrong' : 'notfound' }
     }
 
     delete attempts[key]

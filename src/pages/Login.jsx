@@ -52,6 +52,7 @@ function Login() {
     const { user: found, error, wait } = await login(form.email, form.password)
     if (!found) {
       setSubmitting(false)
+      if (error === 'notfound') return setErrors({ notFound: true })
       return setErrors({ form: error === 'locked' ? t('auth.locked', { s: wait }) : t('auth.wrong') })
     }
     notify(t('auth.welcome', { name: found.firstName }))
@@ -66,6 +67,14 @@ function Login() {
           <h1>{t('auth.login')}</h1>
           {params.get('redirect') && <p className="info-box">{t('auth.needLogin')}</p>}
           {errors.form && <p className="error-box">{errors.form}</p>}
+          {errors.notFound && (
+            <div className="error-box">
+              {t('auth.notFound')}{' '}
+              <Link to={`/register${params.get('redirect') ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}>
+                <b>{t('auth.register')} →</b>
+              </Link>
+            </div>
+          )}
 
           <Field label={t('auth.email')} error={errors.email}>
             <input type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="example@mail.uz" />

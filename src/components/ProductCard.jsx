@@ -16,7 +16,7 @@ function ProductCard({ product }) {
   return (
     <div className="card">
       <Link to={`/product/${product.id}`} className="card-image">
-        <img src={product.image} alt={product.name} loading="lazy" />
+        <img src={product.image} alt={product.name} loading="lazy" decoding="async" />
         {product.discount > 0 && <span className="discount">−{product.discount}%</span>}
       </Link>
       <div className="card-tools">

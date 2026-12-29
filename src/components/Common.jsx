@@ -4,10 +4,21 @@ import { useAuth } from '../context/AuthContext'
 import { StarIcon, EyeIcon, CheckIcon } from './Icons'
 
 // Faqat tizimga kirganlar uchun sahifa (adminOnly — faqat admin uchun)
-export function RequireAuth({ children, adminOnly = false }) {
+// Faqat ilova ichidagi manzilga qaytaramiz ("//boshqa-sayt.com" yoki "https://..." kabi tashqi havolalarga emas)
+export function safeRedirect(value, fallback = '/') {
+  return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') && !value.includes('\\')
+    ? value
+    : fallback
+}
+
+// to="register" — mehmonni ro'yxatdan o'tishga, to="login" — kirish sahifasiga yuboradi
+export function RequireAuth({ children, adminOnly = false, to = 'login' }) {
   const { user, isAdmin } = useAuth()
   const location = useLocation()
-  if (!user) return <Navigate to={`/login?redirect=${encodeURIComponent(location.pathname + location.search)}`} replace />
+  if (!user) {
+    const back = location.pathname + location.search
+    return <Navigate to={back === '/' ? `/${to}` : `/${to}?redirect=${encodeURIComponent(back)}`} replace />
+  }
   if (adminOnly && !isAdmin) return <Navigate to="/" replace />
   return children
 }

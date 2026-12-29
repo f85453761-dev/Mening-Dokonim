@@ -82,7 +82,7 @@ function Product() {
         <div className="gallery">
           <div className="thumbs vertical">
             {product.images.map((img) => (
-              <img key={img} src={img} alt="" className={img === image ? 'active' : ''} onClick={() => setActiveImage(img)} />
+              <img loading="lazy" decoding="async" key={img} src={img} alt="" className={img === image ? 'active' : ''} onClick={() => setActiveImage(img)} />
             ))}
           </div>
           <div className="main-image">

@@ -2,13 +2,12 @@ import { createContext, useContext, useState, useEffect, useMemo, useCallback } 
 import { fetchProducts } from '../api'
 import { storage, uid } from '../utils'
 import { useSettings } from './SettingsContext'
+import { PROMO_CODES, FREE_DELIVERY_FROM, DELIVERY_PRICES } from '../../shared/rules'
 
 // Do'kon holati: mahsulotlar, savatcha, sevimlilar, solishtirish, buyurtmalar
 const ShopContext = createContext(null)
 
-export const PROMO_CODES = { TALABA10: 10, YANGIYIL20: 20 }
-export const FREE_DELIVERY_FROM = 500000
-export const DELIVERY_PRICES = { courier: 25000, pickup: 0, express: 50000 }
+export { PROMO_CODES, FREE_DELIVERY_FROM, DELIVERY_PRICES }
 const MAX_COMPARE = 4
 
 // localStorage bilan sinxron ishlaydigan state

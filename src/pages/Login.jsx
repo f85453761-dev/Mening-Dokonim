@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams, Navigate } from 'react-router-dom'
-import { Field, PasswordInput } from '../components/Common'
+import { Field, PasswordInput, safeRedirect } from '../components/Common'
 import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../context/SettingsContext'
 import { isEmail } from '../utils'
@@ -32,7 +32,7 @@ function Login() {
   const { login, user } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const redirect = params.get('redirect') || '/'
+  const redirect = safeRedirect(params.get('redirect'))
 
   const [form, setForm] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState({})
@@ -49,10 +49,10 @@ function Login() {
     if (Object.keys(errs).length) return
 
     setSubmitting(true)
-    const found = await login(form.email, form.password)
+    const { user: found, error, wait } = await login(form.email, form.password)
     if (!found) {
       setSubmitting(false)
-      return setErrors({ form: t('auth.wrong') })
+      return setErrors({ form: error === 'locked' ? t('auth.locked', { s: wait }) : t('auth.wrong') })
     }
     notify(t('auth.welcome', { name: found.firstName }))
     navigate(redirect, { replace: true })

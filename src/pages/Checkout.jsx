@@ -160,7 +160,7 @@ function Checkout() {
                 <h4>{t('checkout.summary')}</h4>
                 {cartItems.map((i) => (
                   <div key={i.id} className="mini-item">
-                    <img src={i.image} alt="" />
+                    <img loading="lazy" decoding="async" src={i.image} alt="" />
                     <span>{i.name} × {i.qty}</span>
                     <strong>{formatPrice(i.price * i.qty, cur)}</strong>
                   </div>
@@ -186,7 +186,7 @@ function Checkout() {
         <aside className="summary">
           <h4>{t('checkout.summary')}</h4>
           <div className="summary-thumbs">
-            {cartItems.map((i) => <img key={i.id} src={i.image} alt="" title={i.name} />)}
+            {cartItems.map((i) => <img loading="lazy" decoding="async" key={i.id} src={i.image} alt="" title={i.name} />)}
           </div>
           <div className="summary-rows">
             <div className="row"><span>{t('cart.items', { n: cartItems.reduce((s, i) => s + i.qty, 0) })}</span><span>{formatPrice(subtotal, cur)}</span></div>

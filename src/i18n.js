@@ -95,7 +95,7 @@ export const dictionary = {
 
     'auth.login': 'Tizimga kirish', 'auth.register': "Ro'yxatdan o'tish", 'auth.email': 'Email',
     'auth.password': 'Parol', 'auth.noAccount': "Akkauntingiz yo'qmi?", 'auth.haveAccount': 'Akkauntingiz bormi?',
-    'auth.wrong': "Email yoki parol noto'g'ri", 'auth.welcome': 'Xush kelibsiz, {name}!', 'auth.loginBtn': 'Kirish',
+    'auth.wrong': "Email yoki parol noto'g'ri", 'auth.locked': "Juda ko'p noto'g'ri urinish. {s} soniyadan keyin qayta urinib ko'ring.", 'auth.welcome': 'Xush kelibsiz, {name}!', 'auth.loginBtn': 'Kirish',
     'auth.demo': 'Admin sifatida kirish uchun:', 'auth.subtitle': 'Xaridlar, buyurtmalar va sevimlilaringiz bir joyda',
     'auth.loggedOut': 'Tizimdan chiqdingiz', 'auth.needLogin': 'Davom etish uchun tizimga kiring',
 
@@ -232,7 +232,7 @@ export const dictionary = {
 
     'auth.login': 'Вход в систему', 'auth.register': 'Регистрация', 'auth.email': 'Email',
     'auth.password': 'Пароль', 'auth.noAccount': 'Нет аккаунта?', 'auth.haveAccount': 'Уже есть аккаунт?',
-    'auth.wrong': 'Неверный email или пароль', 'auth.welcome': 'Добро пожаловать, {name}!', 'auth.loginBtn': 'Войти',
+    'auth.wrong': 'Неверный email или пароль', 'auth.locked': 'Слишком много неудачных попыток. Повторите через {s} сек.', 'auth.welcome': 'Добро пожаловать, {name}!', 'auth.loginBtn': 'Войти',
     'auth.demo': 'Чтобы войти как администратор:', 'auth.subtitle': 'Покупки, заказы и избранное в одном месте',
     'auth.loggedOut': 'Вы вышли из системы', 'auth.needLogin': 'Войдите, чтобы продолжить',
 

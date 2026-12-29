@@ -57,7 +57,7 @@ function Cart() {
 
           {cartItems.map((item) => (
             <div key={item.id} className="cart-row">
-              <Link to={`/product/${item.id}`}><img src={item.image} alt={item.name} /></Link>
+              <Link to={`/product/${item.id}`}><img loading="lazy" decoding="async" src={item.image} alt={item.name} /></Link>
               <div className="cart-row-info">
                 <Link to={`/product/${item.id}`} className="cart-row-title">{item.name}</Link>
                 <span className="muted">{item.brand}</span>

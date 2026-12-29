@@ -62,7 +62,7 @@ function Dashboard() {
           <h3>{t('admin.lowStock')}</h3>
           {lowStock.map((p) => (
             <Link key={p.id} to={`/product/${p.id}`} className="mini-item">
-              <img src={p.image} alt="" />
+              <img loading="lazy" decoding="async" src={p.image} alt="" />
               <span>{p.name}</span>
               <strong className={p.stock === 0 ? 'red' : 'orange'}>{p.stock} {t('common.pcs')}</strong>
             </Link>
@@ -93,8 +93,8 @@ function ProductForm({ product, onClose }) {
     setErrors(errs)
     if (Object.keys(errs).length) return
 
-    const price = Number(form.price)
-    const oldPrice = Number(form.oldPrice) > price ? Number(form.oldPrice) : price
+    const price = Math.round(Number(form.price))
+    const oldPrice = Number(form.oldPrice) > price ? Math.round(Number(form.oldPrice)) : price
     saveProduct({
       ...form,
       name: form.name.trim(),
@@ -173,7 +173,7 @@ function ProductsTab() {
           <tbody>
             {items.map((p) => (
               <tr key={p.id}>
-                <td><img className="table-img" src={p.image} alt="" /></td>
+                <td><img loading="lazy" decoding="async" className="table-img" src={p.image} alt="" /></td>
                 <td><Link to={`/product/${p.id}`}>{p.name}</Link><div className="muted small">{p.brand}</div></td>
                 <td>{categoryNames[lang][p.category] || p.category}</td>
                 <td className="nowrap">{formatPrice(p.price, cur)}</td>

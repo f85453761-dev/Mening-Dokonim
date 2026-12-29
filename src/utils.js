@@ -16,11 +16,45 @@ export const formatDate = (iso, lang = 'uz') => {
 }
 
 // Parolni SHA-256 bilan xeshlash — parol ochiq holda saqlanmaydi
-export async function hashPassword(password) {
-  const data = new TextEncoder().encode(password)
-  const hash = await crypto.subtle.digest('SHA-256', data)
-  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('')
+const toHex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
+const fromHex = (hex) => new Uint8Array(hex.match(/../g).map((h) => parseInt(h, 16)))
+const PBKDF2_ROUNDS = 100000
+
+// Eski usul (tuzsiz SHA-256) — faqat avval saqlangan parollarni tekshirish uchun qoldirilgan
+async function legacyHash(password) {
+  return toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password)))
 }
+
+async function pbkdf2(password, salt, rounds) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits'])
+  return toHex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: rounds }, key, 256))
+}
+
+// Parolni xavfsiz saqlash: har bir foydalanuvchiga tasodifiy "tuz" (salt) va 100 000 marta xeshlash.
+// Natija: "pbkdf2$100000$<tuz>$<xesh>" — bir xil parollar ham har xil ko'rinadi, tanlab topish juda sekin.
+export async function hashPassword(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16))
+  return `pbkdf2$${PBKDF2_ROUNDS}$${toHex(salt)}$${await pbkdf2(password, salt, PBKDF2_ROUNDS)}`
+}
+
+// Parolni tekshirish (yangi va eski formatlar uchun). Taqqoslash vaqti doim bir xil.
+export async function verifyPassword(password, stored) {
+  if (typeof stored !== 'string') return false
+  let actual
+  if (stored.startsWith('pbkdf2$')) {
+    const [, rounds, salt, hash] = stored.split('$')
+    actual = await pbkdf2(password, fromHex(salt), Number(rounds))
+    stored = hash
+  } else {
+    actual = await legacyHash(password)
+  }
+  if (actual.length !== stored.length) return false
+  let diff = 0
+  for (let i = 0; i < actual.length; i++) diff |= actual.charCodeAt(i) ^ stored.charCodeAt(i)
+  return diff === 0
+}
+
+export const isLegacyHash = (stored) => typeof stored === 'string' && !stored.startsWith('pbkdf2$')
 
 // localStorage bilan ishlash
 export const storage = {

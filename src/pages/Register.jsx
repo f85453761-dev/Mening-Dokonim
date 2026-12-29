@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams, Navigate } from 'react-router-dom'
-import { Field, PasswordInput, Stepper } from '../components/Common'
+import { Field, PasswordInput, Stepper, safeRedirect } from '../components/Common'
 import { AuthAside } from './Login'
 import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../context/SettingsContext'
@@ -33,7 +33,7 @@ function Register() {
   const { register, emailExists, user } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const redirect = params.get('redirect') || '/profile'
+  const redirect = safeRedirect(params.get('redirect'))
 
   const [step, setStep] = useState(0)
   const [form, setForm] = useState(initialForm)
@@ -225,7 +225,7 @@ function Register() {
           </div>
 
           <p className="auth-switch">
-            {t('auth.haveAccount')} <Link to="/login">{t('auth.loginBtn')}</Link>
+            {t('auth.haveAccount')} <Link to={params.get('redirect') ? `/login?redirect=${encodeURIComponent(redirect)}` : '/login'}>{t('auth.loginBtn')}</Link>
           </p>
         </form>
       </div>

@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react'
-import { storage, hashPassword, uid } from '../utils'
+import { storage, hashPassword, verifyPassword, isLegacyHash, uid } from '../utils'
 
 // Foydalanuvchilar: ro'yxatdan o'tish, kirish, chiqish, profilni yangilash.
 // Haqiqiy loyihada bu ishlar serverda bajariladi — bu yerda localStorage ishlatilgan.
@@ -8,6 +8,10 @@ const AuthContext = createContext(null)
 // Test uchun admin akkaunti (README'da yozilgan)
 const ADMIN_EMAIL = 'admin@dokon.uz'
 const ADMIN_PASSWORD = 'admin123'
+
+// Parolni tanlab topishga qarshi: 5 marta xato — 1 daqiqa kutish, keyingi har xato — 2 barobar uzoqroq
+const MAX_ATTEMPTS = 5
+const LOCK_MS = 60 * 1000
 
 export function AuthProvider({ children }) {
   const [users, setUsers] = useState(() => storage.get('users', []))
@@ -58,11 +62,32 @@ export function AuthProvider({ children }) {
     return newUser
   }
 
+  // Natija: { user } yoki { error: 'wrong' | 'locked', wait: soniya }
   async function login(email, password) {
-    const found = users.find((u) => u.email === email.trim().toLowerCase())
-    if (!found || found.passwordHash !== (await hashPassword(password))) return null
+    const key = email.trim().toLowerCase()
+    const attempts = storage.get('loginAttempts', {})
+    const a = attempts[key] || { count: 0, until: 0 }
+    if (a.until > Date.now()) return { error: 'locked', wait: Math.ceil((a.until - Date.now()) / 1000) }
+
+    const found = users.find((u) => u.email === key)
+    // Foydalanuvchi topilmasa ham xeshlaymiz — javob vaqtidan email borligini bilib bo'lmasin
+    const ok = await verifyPassword(password, found ? found.passwordHash : 'pbkdf2$100000$00$00')
+    if (!found || !ok) {
+      a.count += 1
+      if (a.count >= MAX_ATTEMPTS) a.until = Date.now() + LOCK_MS * 2 ** (a.count - MAX_ATTEMPTS)
+      storage.set('loginAttempts', { ...attempts, [key]: a })
+      return a.until > Date.now() ? { error: 'locked', wait: Math.ceil((a.until - Date.now()) / 1000) } : { error: 'wrong' }
+    }
+
+    delete attempts[key]
+    storage.set('loginAttempts', attempts)
+    // Eski formatdagi parolni yangi, kuchli formatga o'tkazamiz
+    if (isLegacyHash(found.passwordHash)) {
+      const passwordHash = await hashPassword(password)
+      setUsers((prev) => prev.map((u) => (u.id === found.id ? { ...u, passwordHash } : u)))
+    }
     setUserId(found.id)
-    return found
+    return { user: found }
   }
 
   const logout = () => setUserId(null)
@@ -71,7 +96,7 @@ export function AuthProvider({ children }) {
     setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, ...changes } : u)))
 
   async function changePassword(oldPassword, newPassword) {
-    if (user.passwordHash !== (await hashPassword(oldPassword))) return false
+    if (!(await verifyPassword(oldPassword, user.passwordHash))) return false
     updateProfile({ passwordHash: await hashPassword(newPassword) })
     return true
   }

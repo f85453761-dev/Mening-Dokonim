@@ -85,7 +85,7 @@ function ProfileOrders() {
           <div className="order-items">
             {o.items.map((i) => (
               <Link key={i.id} to={`/product/${i.id}`} title={`${i.name} × ${i.qty}`}>
-                <img src={i.image} alt={i.name} />
+                <img loading="lazy" decoding="async" src={i.image} alt={i.name} />
               </Link>
             ))}
           </div>

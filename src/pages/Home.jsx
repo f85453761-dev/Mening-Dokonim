@@ -60,7 +60,7 @@ function Home() {
         <div className="categories">
           {categories.map(([slug, image]) => (
             <Link key={slug} to={`/catalog?category=${slug}`} className="cat">
-              <img className="cat-img" src={image} alt="" loading="lazy" />
+              <img className="cat-img" src={image} alt="" loading="lazy" decoding="async" />
               <span>{categoryNames[lang][slug] || slug}</span>
             </Link>
           ))}

@@ -55,7 +55,7 @@ function Compare() {
                 <th key={p.id}>
                   <div className="compare-product">
                     <button className="icon-btn remove-x" onClick={() => toggleCompare(p.id)}><CloseIcon size={16} /></button>
-                    <Link to={`/product/${p.id}`}><img src={p.image} alt={p.name} /></Link>
+                    <Link to={`/product/${p.id}`}><img loading="lazy" decoding="async" src={p.image} alt={p.name} /></Link>
                     <Link to={`/product/${p.id}`} className="card-title">{p.name}</Link>
                     <button className="btn primary small" disabled={p.stock <= 0} onClick={() => addToCart(p)}>{t('product.add')}</button>
                   </div>

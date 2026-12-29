@@ -88,6 +88,13 @@ input, select, textarea { font: inherit; color: var(--text); }
 .topbar { background: var(--soft); font-size: 13px; color: var(--muted); }
 .topbar-inner { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; padding-bottom: 6px; gap: 16px; }
 .topbar-right { display: flex; align-items: center; gap: 14px; }
+.topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.install-btn {
+  padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap;
+  background: var(--primary); color: #fff; animation: pulse 2.4s ease-in-out infinite;
+}
+.install-btn:hover { filter: brightness(1.1); }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.5); } 50% { box-shadow: 0 0 0 6px rgba(124, 58, 237, 0); } }
 .topbar-right a:hover { color: var(--primary); }
 .lang-switch { display: flex; background: var(--card); border-radius: 8px; padding: 2px; }
 .lang-switch button { padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
@@ -629,6 +636,7 @@ code { background: var(--card); padding: 1px 6px; border-radius: 4px; font-size:
   .bn-logo { width: 20px; height: 20px; border-radius: 6px; background: currentColor; color: var(--card); display: grid; place-items: center; font-weight: 800; font-size: 12px; }
   .bottom-nav a .bn-logo { color: inherit; background: none; border: 2px solid currentColor; }
   .toast { bottom: 80px; }
+  .topbar-city { display: none; } /* joy tugmaga qoladi */
   .install-card { bottom: calc(72px + env(safe-area-inset-bottom)); flex-wrap: wrap; }
   .install-actions { flex-direction: row; width: 100%; }
   .install-actions .btn { flex: 1; }
@@ -636,6 +644,8 @@ code { background: var(--card); padding: 1px 6px; border-radius: 4px; font-size:
 /* kichik telefonlar (iPhone SE, eski Android — 320–400 px) */
 @media (max-width: 400px) {
   .logo { gap: 6px; }
+  .topbar-right { gap: 8px; }
+  .topbar-right > a { display: none; } /* "Biz haqimizda" footerda ham bor */
   .logo-text { font-size: 14px; }
   .action { min-width: 36px; padding: 6px 3px; }
   .header-main { gap: 6px; }

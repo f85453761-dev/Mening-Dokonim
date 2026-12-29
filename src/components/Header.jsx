@@ -4,6 +4,7 @@ import { useSettings } from '../context/SettingsContext'
 import { useAuth } from '../context/AuthContext'
 import { useShop } from '../context/ShopContext'
 import { CartIcon, HeartIcon, SearchIcon, UserIcon, GridIcon, CompareIcon, MoonIcon, SunIcon } from './Icons'
+import { useInstall, install } from '../pwa'
 
 function Header() {
   const { t, lang, setLang, theme, toggleTheme, notify } = useSettings()
@@ -14,6 +15,7 @@ function Header() {
   const [query, setQuery] = useState(params.get('q') || '')
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
+  const { standalone } = useInstall() // ilova ichidan ochilgan bo'lsa, tugma kerak emas
 
   // URL'dagi qidiruv so'zi o'zgarsa, inputni yangilaymiz
   useEffect(() => {
@@ -44,7 +46,12 @@ function Header() {
     <header className="header">
       <div className="topbar">
         <div className="container topbar-inner">
-          <span>📍 {t('topbar.city')}</span>
+          <div className="topbar-left">
+            <span className="topbar-city">📍 {t('topbar.city')}</span>
+            {!standalone && (
+              <button className="install-btn" onClick={install}>📲 {t('pwa.button')}</button>
+            )}
+          </div>
           <span className="topbar-center">{t('topbar.shipping')}</span>
           <div className="topbar-right">
             <NavLink to="/about">{t('nav.about')}</NavLink>

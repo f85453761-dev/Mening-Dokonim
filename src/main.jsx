@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext'
 import { ShopProvider } from './context/ShopContext'
 import App from './App.jsx'
 import './index.css'
+import './pwa' // o'rnatish signalini erta ushlab qolish uchun
 
 // Service worker — sayt telefonga ilova bo'lib o'rnatiladi va internetsiz ham ochiladi.
 // Faqat tayyor (build) versiyada yoqiladi, `npm run dev` paytida xalaqit bermasligi uchun.

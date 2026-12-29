@@ -4,7 +4,7 @@ import { Stepper, Field } from '../components/Common'
 import { useShop } from '../context/ShopContext'
 import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../context/SettingsContext'
-import { regions } from '../i18n'
+import AddressFields, { validateAddress, addressFromUser, addressToSave } from '../components/AddressFields'
 import { formatPrice, formatPhone, isPhone, monthlyPayment } from '../utils'
 import { sendOrderToTelegram } from '../telegram'
 
@@ -21,9 +21,7 @@ function Checkout() {
   const [recipient, setRecipient] = useState({
     name: `${user.firstName} ${user.lastName}`.trim(),
     phone: user.phone || '+998 ',
-    region: user.region || '',
-    city: user.city || '',
-    address: user.address || '',
+    ...addressFromUser(user),
     comment: '',
   })
   const [deliveryMethod, setDeliveryMethod] = useState('courier')
@@ -42,11 +40,7 @@ function Checkout() {
     const e = {}
     if (recipient.name.trim().length < 2) e.name = t('err.name')
     if (!isPhone(recipient.phone)) e.phone = t('err.phone')
-    if (deliveryMethod !== 'pickup') {
-      if (!recipient.region) e.region = t('err.required')
-      if (!recipient.city.trim()) e.city = t('err.required')
-      if (recipient.address.trim().length < 5) e.address = t('err.address')
-    }
+    if (deliveryMethod !== 'pickup') Object.assign(e, validateAddress(recipient, t))
     if (deliveryMethod === 'express' && recipient.region && recipient.region !== 'Toshkent shahri') e.region = t('delivery.expressText')
     setErrors(e)
     return Object.keys(e).length === 0
@@ -61,7 +55,7 @@ function Checkout() {
 
   const confirm = () => {
     placedRef.current = true
-    const order = placeOrder({ userId: user.id, recipient, deliveryMethod, payment })
+    const order = placeOrder({ userId: user.id, recipient: addressToSave(recipient), deliveryMethod, payment })
     // Do'kon egasiga Telegram orqali xabar (mijoz kutib qolmasligi uchun fonda yuboriladi)
     sendOrderToTelegram(order, user)
     navigate(`/order/${order.id}`, { replace: true })
@@ -89,20 +83,7 @@ function Checkout() {
               <Field label={t('form.phone')} error={errors.phone}>
                 <input value={recipient.phone} onChange={set('phone')} inputMode="tel" />
               </Field>
-              <Field label={t('form.region')} error={errors.region}>
-                <select value={recipient.region} onChange={set('region')}>
-                  <option value="">{t('form.choose')}</option>
-                  {regions.map((r) => <option key={r}>{r}</option>)}
-                </select>
-              </Field>
-              <Field label={t('form.city')} error={errors.city}>
-                <input value={recipient.city} onChange={set('city')} />
-              </Field>
-              <div className="span-2">
-                <Field label={t('form.address')} error={errors.address}>
-                  <input value={recipient.address} onChange={set('address')} />
-                </Field>
-              </div>
+              <AddressFields value={recipient} onChange={(addr) => setRecipient({ ...recipient, ...addr })} errors={errors} />
               <div className="span-2">
                 <Field label={t('checkout.comment')}>
                   <textarea rows={2} value={recipient.comment} onChange={set('comment')} />
@@ -146,7 +127,7 @@ function Checkout() {
               <div className="confirm-block">
                 <h4>{t('checkout.recipient')} <button className="link-btn" onClick={() => setStep(0)}>{t('common.edit')}</button></h4>
                 <p>{recipient.name}, {recipient.phone}</p>
-                {deliveryMethod !== 'pickup' && <p className="muted">{recipient.region}, {recipient.city}, {recipient.address}</p>}
+                {deliveryMethod !== 'pickup' && <p className="muted">{recipient.region}, {recipient.city}, {addressToSave(recipient).address}</p>}
               </div>
               <div className="confirm-block">
                 <h4>{t('checkout.s2')} <button className="link-btn" onClick={() => setStep(1)}>{t('common.edit')}</button></h4>

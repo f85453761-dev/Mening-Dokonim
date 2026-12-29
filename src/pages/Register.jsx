@@ -4,7 +4,7 @@ import { Field, PasswordInput, Stepper, safeRedirect } from '../components/Commo
 import { AuthAside } from './Login'
 import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../context/SettingsContext'
-import { regions } from '../i18n'
+import AddressFields, { validateAddress, addressToSave } from '../components/AddressFields'
 import { categoryNames } from '../api'
 import { isEmail, isPhone, formatPhone, passwordStrength } from '../utils'
 
@@ -13,7 +13,7 @@ const INTERESTS = ['smartphones', 'laptops', 'fragrances', 'beauty', 'mens-shoes
 const initialForm = {
   firstName: '', lastName: '', birthDate: '', gender: '',
   email: '', phone: '+998 ',
-  region: '', city: '', address: '', zip: '',
+  region: '', city: '', street: '', house: '', apartment: '', zip: '',
   password: '', confirmPassword: '',
   interests: [], newsletter: true, terms: false,
 }
@@ -40,7 +40,7 @@ function Register() {
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
 
-  if (user && !submitting) return <Navigate to="/profile" replace />
+  if (user && !submitting) return <Navigate to={redirect} replace />
 
   const steps = [t('reg.s1'), t('reg.s2'), t('reg.s3'), t('reg.s4'), t('reg.s5')]
   const set = (k) => (e) => {
@@ -65,9 +65,7 @@ function Register() {
       if (!isPhone(form.phone)) e.phone = t('err.phone')
     }
     if (s === 2) {
-      if (!form.region) e.region = t('err.required')
-      if (!form.city.trim()) e.city = t('err.required')
-      if (form.address.trim().length < 5) e.address = t('err.address')
+      Object.assign(e, validateAddress(form, t))
     }
     if (s === 3) {
       if (form.password.length < 8 || !/\d/.test(form.password) || !/[a-zA-Z]/.test(form.password)) e.password = t('err.password')
@@ -87,7 +85,7 @@ function Register() {
     if (!validateStep(4)) return
     setSubmitting(true)
     const { terms, ...data } = form
-    await register({ ...data, firstName: data.firstName.trim(), lastName: data.lastName.trim(), termsAccepted: terms })
+    await register({ ...addressToSave(data), firstName: data.firstName.trim(), lastName: data.lastName.trim(), termsAccepted: terms })
     notify(t('reg.done'))
     navigate(redirect, { replace: true })
   }
@@ -147,20 +145,14 @@ function Register() {
 
           {step === 2 && (
             <div className="form-grid">
-              <Field label={t('form.region')} error={errors.region}>
-                <select value={form.region} onChange={set('region')}>
-                  <option value="">{t('form.choose')}</option>
-                  {regions.map((r) => <option key={r}>{r}</option>)}
-                </select>
-              </Field>
-              <Field label={t('form.city')} error={errors.city}>
-                <input value={form.city} onChange={set('city')} />
-              </Field>
-              <div className="span-2">
-                <Field label={t('form.address')} error={errors.address}>
-                  <input value={form.address} onChange={set('address')} autoComplete="street-address" />
-                </Field>
-              </div>
+              <AddressFields
+                value={form}
+                onChange={(addr) => {
+                  setForm({ ...form, ...addr })
+                  setErrors({})
+                }}
+                errors={errors}
+              />
               <Field label={t('form.zip')}>
                 <input value={form.zip} onChange={set('zip')} inputMode="numeric" maxLength={6} />
               </Field>
@@ -191,7 +183,7 @@ function Register() {
                 <div><span>{t('form.birthDate')}</span><strong>{form.birthDate}</strong></div>
                 <div><span>{t('form.email')}</span><strong>{form.email}</strong></div>
                 <div><span>{t('form.phone')}</span><strong>{form.phone}</strong></div>
-                <div className="span-2"><span>{t('form.address')}</span><strong>{form.region}, {form.city}, {form.address}</strong></div>
+                <div className="span-2"><span>{t('form.address')}</span><strong>{form.region}, {form.city}, {addressToSave(form).address}</strong></div>
               </div>
 
               <h4>{t('reg.interests')}</h4>

@@ -1,10 +1,7 @@
 // Ikki tilli matnlar: o'zbekcha va ruscha
 // Ishlatish: t('cart.title') yoki t('catalog.found', { n: 12 })
 
-export const regions = [
-  'Toshkent shahri', 'Toshkent viloyati', 'Andijon', 'Buxoro', "Farg'ona", 'Jizzax', 'Xorazm',
-  'Namangan', 'Navoiy', 'Qashqadaryo', "Qoraqalpog'iston", 'Samarqand', 'Sirdaryo', 'Surxondaryo',
-]
+// Viloyatlar va tumanlar ro'yxati — shared/regions.js
 
 export const dictionary = {
   uz: {
@@ -110,6 +107,14 @@ export const dictionary = {
 
     'form.firstName': 'Ism', 'form.lastName': 'Familiya', 'form.birthDate': "Tug'ilgan sana", 'form.gender': 'Jinsi',
     'gender.male': 'Erkak', 'gender.female': 'Ayol', 'form.email': 'Email', 'form.phone': 'Telefon raqam',
+    'addr.district': 'Tuman / shahar', 'addr.chooseRegionFirst': 'Avval viloyatni tanlang', 'addr.street': "Ko'cha, mahalla yoki massiv",
+    'addr.streetPh': "Masalan: Amir Temur ko'chasi", 'addr.house': 'Uy raqami', 'addr.apartment': 'Xonadon', 'addr.optional': 'ixtiyoriy',
+    'addr.errStreet': "Ko'cha nomini to'g'ri kiriting (kamida 3 ta harf)", 'addr.errHouse': "Uy raqami: masalan 12, 12a yoki 12/3",
+    'addr.errApartment': "Xonadon raqami: masalan 5", 'addr.locate': 'Joylashuvimni aniqlash', 'addr.locating': 'Aniqlanmoqda…',
+    'addr.locateHint': "Manzil o'zi to'ldiriladi — keyin tekshirib oling", 'addr.found': "Manzil aniqlandi — tekshirib, kerak bo'lsa to'g'rilang",
+    'addr.partial': "Manzilning bir qismi aniqlandi — qolganini tanlang", 'addr.failed': "Manzilni aniqlab bo'lmadi, qo'lda kiriting",
+    'addr.denied': "Joylashuvga ruxsat berilmadi. Brauzer sozlamalarida ruxsat bering yoki qo'lda kiriting",
+    'addr.noGeo': "Bu brauzer joylashuvni aniqlay olmaydi", 'addr.notUz': "Siz O'zbekistondan tashqaridasiz — manzilni qo'lda kiriting",
     'form.region': 'Viloyat', 'form.city': 'Shahar / tuman', 'form.address': "Ko'cha, uy, xonadon",
     'form.zip': 'Pochta indeksi (ixtiyoriy)', 'form.password': 'Parol', 'form.confirmPassword': 'Parolni takrorlang',
     'form.choose': 'Tanlang', 'form.fullName': 'Ism va familiya', 'form.message': 'Xabaringiz',
@@ -247,6 +252,14 @@ export const dictionary = {
 
     'form.firstName': 'Имя', 'form.lastName': 'Фамилия', 'form.birthDate': 'Дата рождения', 'form.gender': 'Пол',
     'gender.male': 'Мужской', 'gender.female': 'Женский', 'form.email': 'Email', 'form.phone': 'Номер телефона',
+    'addr.district': 'Район / город', 'addr.chooseRegionFirst': 'Сначала выберите область', 'addr.street': 'Улица, махалля или массив',
+    'addr.streetPh': 'Например: улица Амира Темура', 'addr.house': 'Номер дома', 'addr.apartment': 'Квартира', 'addr.optional': 'необязательно',
+    'addr.errStreet': 'Введите название улицы (минимум 3 буквы)', 'addr.errHouse': 'Номер дома: например 12, 12а или 12/3',
+    'addr.errApartment': 'Номер квартиры: например 5', 'addr.locate': 'Определить моё местоположение', 'addr.locating': 'Определяем…',
+    'addr.locateHint': 'Адрес заполнится сам — затем проверьте его', 'addr.found': 'Адрес определён — проверьте и при необходимости исправьте',
+    'addr.partial': 'Адрес определён частично — выберите остальное', 'addr.failed': 'Не удалось определить адрес, введите вручную',
+    'addr.denied': 'Доступ к местоположению запрещён. Разрешите его в настройках браузера или введите адрес вручную',
+    'addr.noGeo': 'Этот браузер не умеет определять местоположение', 'addr.notUz': 'Вы находитесь за пределами Узбекистана — введите адрес вручную',
     'form.region': 'Область', 'form.city': 'Город / район', 'form.address': 'Улица, дом, квартира',
     'form.zip': 'Почтовый индекс (необязательно)', 'form.password': 'Пароль', 'form.confirmPassword': 'Повторите пароль',
     'form.choose': 'Выберите', 'form.fullName': 'Имя и фамилия', 'form.message': 'Ваше сообщение',

@@ -4,7 +4,7 @@ import { Field, PasswordInput, Empty } from '../components/Common'
 import { useAuth } from '../context/AuthContext'
 import { useShop } from '../context/ShopContext'
 import { useSettings } from '../context/SettingsContext'
-import { regions } from '../i18n'
+import AddressFields, { validateAddress, addressFromUser, addressToSave } from '../components/AddressFields'
 import { formatPrice, formatDate, formatPhone, isPhone } from '../utils'
 
 const STATUS_STEPS = ['new', 'processing', 'shipped', 'delivered']
@@ -14,7 +14,7 @@ function ProfileInfo() {
   const { user, updateProfile } = useAuth()
   const [form, setForm] = useState({
     firstName: user.firstName, lastName: user.lastName, phone: user.phone || '+998 ',
-    region: user.region || '', city: user.city || '', address: user.address || '',
+    ...addressFromUser(user),
   })
   const [errors, setErrors] = useState({})
   const set = (k) => (e) => setForm({ ...form, [k]: k === 'phone' ? formatPhone(e.target.value) : e.target.value })
@@ -24,9 +24,11 @@ function ProfileInfo() {
     const errs = {}
     if (form.firstName.trim().length < 2) errs.firstName = t('err.name')
     if (!isPhone(form.phone)) errs.phone = t('err.phone')
+    // Manzil ixtiyoriy, lekin biror qismi kiritilgan bo'lsa — to'liq va to'g'ri bo'lishi kerak
+    if (form.region || form.street || form.house) Object.assign(errs, validateAddress(form, t))
     setErrors(errs)
     if (Object.keys(errs).length) return
-    updateProfile(form)
+    updateProfile(addressToSave(form))
     notify(t('profile.saved'))
   }
 
@@ -36,14 +38,7 @@ function ProfileInfo() {
       <Field label={t('form.lastName')}><input value={form.lastName} onChange={set('lastName')} /></Field>
       <Field label={t('form.email')}><input value={user.email} disabled /></Field>
       <Field label={t('form.phone')} error={errors.phone}><input value={form.phone} onChange={set('phone')} /></Field>
-      <Field label={t('form.region')}>
-        <select value={form.region} onChange={set('region')}>
-          <option value="">{t('form.choose')}</option>
-          {regions.map((r) => <option key={r}>{r}</option>)}
-        </select>
-      </Field>
-      <Field label={t('form.city')}><input value={form.city} onChange={set('city')} /></Field>
-      <div className="span-2"><Field label={t('form.address')}><input value={form.address} onChange={set('address')} /></Field></div>
+      <AddressFields value={form} onChange={(addr) => setForm({ ...form, ...addr })} errors={errors} />
       <div className="span-2"><button className="btn primary">{t('common.save')}</button></div>
     </form>
   )

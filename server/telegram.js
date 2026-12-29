@@ -11,6 +11,7 @@
 //   • barcha maydonlar tekshiriladi, summa SERVERDA qayta hisoblanadi —
 //     brauzerda narx o'zgartirilsa, Telegram'da ogohlantirish chiqadi
 import { PROMO_CODES, DELIVERY_PRICES, PAYMENT_METHODS, calcTotals } from '../shared/rules.js'
+import { validateAddressParts, composeAddress } from '../shared/regions.js'
 
 export const MAX_BODY = 20 * 1024
 const RATE_LIMIT = 5
@@ -70,8 +71,14 @@ export function validateOrder(order) {
   if (!r || typeof r !== 'object') return "Qabul qiluvchi ma'lumoti yo'q"
   if (!isText(r.name, 2, 100)) return "Ism noto'g'ri"
   if (!/^\+998\d{9}$/.test(String(r.phone || '').replace(/[\s-]/g, ''))) return "Telefon raqami noto'g'ri"
-  if (deliveryMethod !== 'pickup' && !(isText(r.region, 1, 100) && isText(r.city, 1, 100) && isText(r.address, 5, 300)))
-    return "Manzil to'liq emas"
+  if (deliveryMethod !== 'pickup') {
+    // Viloyat va tuman ro'yxatdan bo'lishi, ko'cha va uy raqami to'g'ri formatda bo'lishi shart
+    const parts = { region: r.region, city: r.city, street: String(r.street || ''), house: String(r.house || ''), apartment: String(r.apartment || '') }
+    const bad = Object.keys(validateAddressParts(parts))
+    if (bad.length) return `Manzil noto'g'ri: ${bad.join(', ')}`
+    r.address = composeAddress(parts) // Telegram'ga server o'zi yig'gan manzil boradi
+  }
+  if (deliveryMethod === 'express' && r.region !== 'Toshkent shahri') return 'Ekspress faqat Toshkent shahrida'
   if (r.comment != null && typeof r.comment !== 'string') return "Izoh noto'g'ri"
   return null
 }
